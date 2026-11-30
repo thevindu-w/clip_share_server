@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <utils/logger.h>
 #include <utils/net_utils.h>
 #include <utils/unistr_wrap.h>
 #include <utils/utils.h>
@@ -182,6 +183,9 @@ static inline int _send_text_common(socket_t *socket, int version) {
     length = convert_eol(&data, 0);
     if (length <= 0 || !data) return EXIT_FAILURE;
     put_clipboard_text(data, (uint32_t)length);
+    if (configuration.text_history_file) {
+        log_text(data);
+    }
     free(data);
     return EXIT_SUCCESS;
 }

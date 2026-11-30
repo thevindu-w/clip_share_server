@@ -385,6 +385,9 @@ static void parse_line(char *line, config *cfg) {
         set_uint16(value, &(cfg->display));
     } else if (!strcmp("overwrite_files", key)) {
         set_is_true(value, &(cfg->overwrite_files));
+    } else if (!strcmp("text_history_file", key)) {
+        if (cfg->text_history_file) free(cfg->text_history_file);
+        cfg->text_history_file = expand_path(value);
     } else if (!strcmp("min_proto_version", key)) {
         set_uint16(value, &(cfg->min_proto_version));
     } else if (!strcmp("max_proto_version", key)) {
@@ -456,6 +459,7 @@ void parse_conf(config *cfg, const char *file_name) {
     cfg->client_selects_display = -1;
     cfg->display = 0;
     cfg->overwrite_files = -1;
+    cfg->text_history_file = NULL;
 
     cfg->min_proto_version = 0;
     cfg->max_proto_version = 0;
@@ -547,5 +551,9 @@ void clear_config(config *cfg) {
     if (cfg->info.name) {
         free(cfg->info.name);
         cfg->info.name = NULL;
+    }
+    if (cfg->text_history_file) {
+        free(cfg->text_history_file);
+        cfg->text_history_file = NULL;
     }
 }
