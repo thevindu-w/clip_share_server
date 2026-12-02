@@ -24,6 +24,13 @@
 #if defined(__linux__) || defined(__APPLE__)
 #include <sys/file.h>
 #include <unistd.h>
+#elif defined(_WIN32)
+#include <synchapi.h>
+#include <windows.h>
+#endif
+
+#ifdef _WIN32
+static SRWLOCK srwLock = SRWLOCK_INIT;
 #endif
 
 static inline void _write_log(FILE *f, const char *text) {
@@ -32,8 +39,13 @@ static inline void _write_log(FILE *f, const char *text) {
         if (i == 5) {
             return;
         }
+#if RAND_MAX > 0xFFFFU
         snprintf(delimiter, sizeof(delimiter), "%08llX%08llX", ((unsigned)rand()) & 0xFFFFFFFFULL,
                  ((unsigned)rand()) & 0xFFFFFFFFULL);
+#else
+        snprintf(delimiter, sizeof(delimiter), "%04lX%04lX%04lX%04lX", ((unsigned)rand()) & 0xFFFFUL,
+                 ((unsigned)rand()) & 0xFFFFUL, ((unsigned)rand()) & 0xFFFFUL, ((unsigned)rand()) & 0xFFFFUL);
+#endif
     }
     fprintf(f, "BEGIN_ITEM:%s\n", delimiter);
     fputs(text, f);
@@ -57,12 +69,16 @@ void log_text(const char *text) {
         fclose(f);
         return;
     }
+#elif defined(_WIN32)
+    AcquireSRWLockExclusive(&srwLock);
 #endif
 
     _write_log(f, text);
 
 #if defined(__linux__) || defined(__APPLE__)
     flock(fileno(f), LOCK_UN);
+#elif defined(_WIN32)
+    ReleaseSRWLockExclusive(&srwLock);
 #endif
     fclose(f);
 }
