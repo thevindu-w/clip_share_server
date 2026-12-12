@@ -484,10 +484,10 @@ If you changed the configuration file, you must restart the server to apply the 
 
   The following development libraries are required.
 
-* [libpng16](https://packages.msys2.org/package/mingw-w64-clang-x86_64-libpng?repo=clang64)
+* [libpng16](https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libpng?repo=clang64)
 * [libssl](https://github.com/openssl/openssl/releases/) (provided by OpenSSL)
-* [libunistring](https://packages.msys2.org/package/mingw-w64-clang-x86_64-libunistring?repo=clang64)
-* [libz](https://packages.msys2.org/package/mingw-w64-clang-x86_64-libzip?repo=clang64)
+* [libunistring](https://packages.msys2.org/packages/mingw-w64-clang-x86_64-libunistring?repo=clang64)
+* [libz](https://packages.msys2.org/packages/mingw-w64-clang-x86_64-zlib?repo=clang64)
 
 In an [MSYS2](https://www.msys2.org/) environment, these tools can be installed using pacman with the following commands:
 ```bash

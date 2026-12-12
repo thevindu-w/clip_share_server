@@ -47,8 +47,10 @@ CPP=cpp
 EXTRA_CFLAGS?=
 CFLAGS=-c -pipe --std=gnu11 -fstack-protector -fstack-protector-all -Wall -Wextra -Wpedantic -pedantic-errors -Wdouble-promotion -Wformat=2 -Wformat-nonliteral -Wformat-security -Wnull-dereference -Winit-self -Wmissing-include-dirs -Wswitch-default -Wstrict-overflow=4 -Wconversion -Wfloat-equal -Wshadow -Wpointer-arith -Wundef -Wbad-function-cast -Wcast-qual -Wcast-align -Wwrite-strings -Waggregate-return -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes -Wredundant-decls -Wnested-externs -Woverlength-strings
 CFLAGS+= -DHEADLESS=$(HEADLESS)
-CPPFLAGS=-I$(SRC_DIR)
+CPPFLAGS?=
+override CPPFLAGS:=-I$(SRC_DIR) $(CPPFLAGS)
 CFLAGS_DEBUG=-g -DDEBUG_MODE
+LDFLAGS?=
 VPATH=$(SRC_DIR)
 
 OBJS_C=main.o servers/clip_share.o servers/udp_serve.o proto/server.o proto/versions.o proto/methods.o utils/utils.o utils/net_utils.o utils/list_utils.o utils/config.o utils/kill_others.o utils/logger.o
@@ -60,7 +62,7 @@ OBJS_M=
 OBJS_BIN=
 
 OTHER_DEPENDENCIES=
-LINK_FLAGS=
+LINK_FLAGS=$(LDFLAGS)
 LINK_FLAGS_BUILD=
 
 ifeq ($(OS),Windows_NT)
@@ -100,7 +102,7 @@ ifeq ($(detected_OS),Linux)
 	LINK_FLAGS_BUILD=-no-pie -Wl,-s,--gc-sections,-z,noexecstack
 	STATIC?=0
 	ifeq ($(STATIC),1)
-		CPPFLAGS+= -I/opt/static-deps/include
+		override CPPFLAGS+= -I/opt/static-deps/include
 		CFLAGS+= -ffunction-sections -fdata-sections
 		LDLIBS_SSL+= -lpthread -latomic
 		LINK_FLAGS_BUILD+= -L/opt/static-deps/lib -static
@@ -119,14 +121,14 @@ else ifeq ($(detected_OS),Windows)
 	else
 		CFLAGS+= -ftree-vrp -Wshift-overflow=2 -Wstringop-overflow=4 -Walloc-zero -Wduplicated-branches -Wduplicated-cond -Wtrampolines -Wjump-misses-init -Wlogical-op -Wvla-larger-than=65536
 		CFLAGS+= -D__USE_MINGW_ANSI_STDIO
-		LDLIBS_NO_SSL+= -lShcore -lUserenv
+		LDLIBS_NO_SSL+= -lShcore -lUserenv -lBcrypt
 		LINK_FLAGS_BUILD+= -no-pie
 	endif
 	PROGRAM_NAME:=$(PROGRAM_NAME).exe
 	PROGRAM_NAME_WEB:=$(PROGRAM_NAME_WEB).exe
 	PROGRAM_NAME_NO_SSL:=$(PROGRAM_NAME_NO_SSL).exe
 else ifeq ($(detected_OS),Darwin)
-	CPPFLAGS+= -I$(shell brew --prefix openssl@3)/include -I$(shell brew --prefix)/include
+	override CPPFLAGS+= -I$(shell brew --prefix openssl@3)/include -I$(shell brew --prefix)/include
 	LINK_FLAGS_BUILD+= -L$(shell brew --prefix openssl@3)/lib -L$(shell brew --prefix)/lib
 	OBJS_M=utils/mac_utils.o
 	ifneq ($(NO_STATUS_ICON),1)

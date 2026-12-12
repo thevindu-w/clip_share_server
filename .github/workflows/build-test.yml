@@ -113,7 +113,7 @@ jobs:
 
   Test-on-Windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: Style-Check
 
     strategy:
@@ -128,7 +128,7 @@ jobs:
         event:
         - ${{ inputs.trigger || github.event_name }}
         exclude:
-        - {target: {arch: x86, env: i686, sys: MINGW32}}
+        - {event: push, target: {arch: x86, env: i686, sys: MINGW32}}
 
     defaults:
       run:
@@ -139,9 +139,7 @@ jobs:
       id: prepare-msys2
       shell: bash
       run: |
-        install_list=" \
-          mingw-w64-${{matrix.target.env}}-libpng \
-          mingw-w64-${{matrix.target.env}}-libunistring \
+        install_list="mingw-w64-${{matrix.target.env}}-libunistring \
           make \
           python \
           perl \
@@ -152,9 +150,11 @@ jobs:
           sed"
         if [ "${{ matrix.target.arch }}" = 'x86_64' ]; then
           install_list="mingw-w64-${{matrix.target.env}}-clang \
+          mingw-w64-${{matrix.target.env}}-libpng \
           ${install_list}"
         else
           install_list="mingw-w64-${{matrix.target.env}}-gcc \
+          mingw-w64-${{matrix.target.env}}-zlib \
           mingw-w64-${{matrix.target.env}}-openssl \
           ${install_list}"
         fi
@@ -222,6 +222,40 @@ jobs:
           exit 1
         fi
         mv PatchPE.exe /c/msys64/PatchPE.exe
+
+    - name: Set libpng path
+      if: ${{ matrix.target.arch == 'x86' }}
+      run: |
+        LIBPNG_PATH=/c/msys64/libpng-x86
+        echo LIBPNG_PATH="$LIBPNG_PATH" >> "$GITHUB_ENV"
+        echo CPPFLAGS="-I${LIBPNG_PATH}/include" >> "$GITHUB_ENV"
+        echo LDFLAGS="-L${LIBPNG_PATH}/lib" >> "$GITHUB_ENV"
+
+    - name: Setup libpng
+      if: ${{ matrix.target.arch == 'x86' }}
+      id: cache-libpng
+      uses: actions/cache@v6
+      with:
+        path: C:\msys64\libpng-x86
+        key: libpng-windows-x86
+
+    - name: Build libpng
+      if: ${{ (matrix.target.arch == 'x86') && (steps.cache-libpng.outputs.cache-hit != 'true') }}
+      run: |
+        curl -OL https://github.com/thevindu-w/toolchain-cache/releases/download/libpng/libpng-1.6.59.tar.xz
+        if [ "$(sha256sum -b libpng-1.6.59.tar.xz | cut -d ' ' -f 1)" != \
+            'd80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389' ]; then
+          echo libpng hash mismatch
+          exit 1
+        fi
+        tar -xJf libpng-1.6.59.tar.xz
+        mkdir -p "$LIBPNG_PATH"
+        cd libpng-1.6.59
+        ./configure --prefix="$LIBPNG_PATH" --enable-static --disable-shared --disable-tests --disable-tools
+        make -j4
+        make install
+        cd ..
+        rm -rf libpng-1.6.59*
 
     - name: Check out repository code
       uses: actions/checkout@v7
