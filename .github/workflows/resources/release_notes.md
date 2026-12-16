@@ -17,6 +17,6 @@ This is Version <VERSION> with support for protocol versions 1, 2, 3, and 4.
 - Installers do not need admin or superuser privileges to run.
 
 **Changes:**
-- Create working dir if not exists.
-- Add a new config option `overwrite_files` to overwrite files if exists.
-- Bug fixes and code quality improvements.
+- Save received text in a history file.
+- Add a new config option `save_history` to enable saving history in the file.
+- Other minor improvements.
