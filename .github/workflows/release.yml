@@ -43,7 +43,7 @@ jobs:
 
   Linux-x86_64:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     needs:
     - Checks
     - Build-and-Test
@@ -152,7 +152,7 @@ jobs:
 
   Linux-ARM:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
+    timeout-minutes: 40
     needs:
     - Checks
     - Build-and-Test
@@ -307,7 +307,7 @@ jobs:
 
   Linux-MIPS:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs:
     - Checks
     - Build-and-Test
@@ -374,7 +374,7 @@ jobs:
 
   Windows:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs:
     - Checks
     - Build-and-Test
@@ -589,7 +589,7 @@ jobs:
 
   macOS:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     needs:
     - Checks
     - Build-and-Test
@@ -602,6 +602,7 @@ jobs:
 
     steps:
     - name: Install build dependencies
+      if: ${{ matrix.target.os != 'macos-26-intel' }}
       run: brew install openssl@3 libunistring
 
     - name: Check out repository code
