@@ -339,6 +339,10 @@ cut_sent_files=false
 min_proto_version=1
 max_proto_version=4
 tray_icon=true
+
+## Warning: Enabling overwrite_files will cause the existing files in the working directory to be overwritten when
+##          new files with the same name are sent. It will overwrite any file, even if it was NOT created by ClipShare.
+overwrite_files=false
 ```
 </details>
 
@@ -370,6 +374,8 @@ Note that all the lines in the configuration file are optional. You may omit som
 | `display` | The display that should be used for screenshots. | Display number (1 - 65535) | `1` |
 | `cut_sent_files` | Whether to automatically cut the files into the clipboard on the _Send Files_ method. | `true`, `false`, `1`, `0` (Case insensitive) | `false` |
 | `client_selects_display` | Whether the client can override the default/configured display for screenshots in protocol version 3 onwards. The values `true` or `1` will allow overriding the default, while `false` or `0` will force using the default/configured display. | `true`, `false`, `1`, `0` (Case insensitive) | `false` |
+| `overwrite_files` | Whether to overwrite when received files have the same name as an existing file. The values `true` or `1` will overwrite files, while `false` or `0` will rename new files if they have the same name as an existing file. | `true`, `false`, `1`, `0` (Case insensitive) | `false` |
+| `text_history_file` | Path to a text file to store received text. Received text history is stored in this file when a file path is specified. The file will be created if it is absent. The parent directory must exist and should be writable. | Absolute or relative path to the text history file | \<Unspecified\> |
 | `min_proto_version` | The minimum protocol version the server should accept from a client after negotiation. | Any protocol version number greater than or equal to the minimum protocol version the server has implemented. (ex: `2`) | The minimum protocol version the server has implemented |
 | `max_proto_version` | The maximum protocol version the server should accept from a client after negotiation. | Any protocol version number less than or equal to the maximum protocol version the server has implemented. (ex: `3`) | The maximum protocol version the server has implemented |
 | `method_get_text_enabled`<br>`method_send_text_enabled`<br>`method_get_files_enabled`<br>`method_send_files_enabled`<br>`method_get_image_enabled`<br>`method_get_copied_image_enabled`<br>`method_get_screenshot_enabled`<br>`method_get_any_enabled`<br>`method_info_enabled` | These configuration keys map to methods in ClipShare. They separately define whether the corresponding method is enabled or not. The values `true` or `1` will allow clients to use the method, while `false` or `0` will disable the method. | `true`, `false`, `1`, `0` (Case insensitive) | `true` |

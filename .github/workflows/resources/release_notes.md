@@ -17,6 +17,5 @@ This is Version <VERSION> with support for protocol versions 1, 2, 3, and 4.
 - Installers do not need admin or superuser privileges to run.
 
 **Changes:**
-- Save received text in a history file.
-- Add a new config option `save_history` to enable saving history in the file.
+- Add a new config option `text_history_file` to save received text in a history file.
 - Other minor improvements.
