@@ -37,12 +37,12 @@ RUN ./configure --host="$TARGET" --enable-static --disable-shared --disable-rpat
 
 # OpenSSL
 WORKDIR /
-RUN wget --progress=dot:giga https://github.com/openssl/openssl/releases/download/openssl-3.6.4/openssl-3.6.4.tar.gz
-RUN if [ "$(sha256sum -b openssl-3.6.4.tar.gz | cut -d ' ' -f 1)" != '9bffaa1ad1e07b354c21bd3324ec02fa15579f45a7d0494b3e74bc449b7333ef' ]; then \
-    echo 'openssl-3.6.4.tar.gz hash mismatch'; exit 1; fi
-RUN tar -xzf openssl-3.6.4.tar.gz && rm openssl-3.6.4.tar.gz
+RUN wget --progress=dot:giga https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz
+RUN if [ "$(sha256sum -b openssl-3.5.10.tar.gz | cut -d ' ' -f 1)" != '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03' ]; then \
+    echo 'openssl-*.tar.gz hash mismatch'; exit 1; fi
+RUN tar -xzf openssl-3.5.10.tar.gz && rm openssl-*.tar.gz
 
-WORKDIR /openssl-3.6.4
+WORKDIR /openssl-3.5.10
 RUN ./Configure linux-mips32 --prefix="$LIB_PREFIX" \
     no-apps no-autoerrinit no-dgram no-docs no-dso no-err no-filenames no-http no-ocsp no-quic no-shared no-srp no-srtp no-ssl-trace no-tests no-thread-pool no-ts no-ui-console no-uplink no-zlib no-brotli no-zstd \
     CC="${TOOL_PREFIX}-gcc" CPP="${TOOL_PREFIX}-cpp" LD="${TOOL_PREFIX}-ld" RANLIB="${TOOL_PREFIX}-ranlib" AR="${TOOL_PREFIX}-gcc-ar" AS="${TOOL_PREFIX}-as" -march=mips32r2 -mtune=mips32r2 -msoft-float -mabi=32 \
