@@ -112,10 +112,14 @@ jobs:
         mv dist/clipshare-server.AppImage "${{env.APPIMAGE_NAME}}"
         mv dist/*no_ssl* "${{env.ARCHIVE_NAME_NO_SSL_NO_EXT}}/"
         mv dist/* "${{env.ARCHIVE_NAME_NO_EXT}}/"
+        cp .github/workflows/utils/filter.sh .
+        chmod +x filter.sh
         cd "${{env.ARCHIVE_NAME_NO_SSL_NO_EXT}}"
+        ../filter.sh
         sha256sum -b * >SHA2-256SUM
         cd ..
         cd "${{env.ARCHIVE_NAME_NO_EXT}}"
+        ../filter.sh
         sha256sum -b * >SHA2-256SUM
         cd ..
         tar -cf - --sort=name --owner=root:0 --group=root:0 --no-same-owner "${{env.ARCHIVE_NAME_NO_SSL_NO_EXT}}" | \
@@ -223,10 +227,14 @@ jobs:
         mkdir "${{env.ARCHIVE_NAME64_NO_SSL_NO_EXT}}"
         mv dist/*no_ssl* "${{env.ARCHIVE_NAME64_NO_SSL_NO_EXT}}/"
         mv dist/* "${{env.ARCHIVE_NAME64_NO_EXT}}/"
+        cp .github/workflows/utils/filter.sh .
+        chmod +x filter.sh
         cd "${{env.ARCHIVE_NAME64_NO_SSL_NO_EXT}}"
+        ../filter.sh
         sha256sum -b * >SHA2-256SUM
         cd ..
         cd "${{env.ARCHIVE_NAME64_NO_EXT}}"
+        ../filter.sh
         sha256sum -b * >SHA2-256SUM
         cd ..
         tar -cf - --sort=name --owner=root:0 --group=root:0 --no-same-owner "${{env.ARCHIVE_NAME64_NO_SSL_NO_EXT}}" | \
@@ -257,10 +265,14 @@ jobs:
         mkdir "${{env.ARCHIVE_NAMEv7_NO_SSL_NO_EXT}}"
         mv dist/*no_ssl* "${{env.ARCHIVE_NAMEv7_NO_SSL_NO_EXT}}/"
         mv dist/* "${{env.ARCHIVE_NAMEv7_NO_EXT}}/"
+        cp .github/workflows/utils/filter.sh .
+        chmod +x filter.sh
         cd "${{env.ARCHIVE_NAMEv7_NO_SSL_NO_EXT}}"
+        ../filter.sh
         sha256sum -b * >SHA2-256SUM
         cd ..
         cd "${{env.ARCHIVE_NAMEv7_NO_EXT}}"
+        ../filter.sh
         sha256sum -b * >SHA2-256SUM
         cd ..
         tar -cf - --sort=name --owner=root:0 --group=root:0 --no-same-owner "${{env.ARCHIVE_NAMEv7_NO_SSL_NO_EXT}}" | \
@@ -602,7 +614,7 @@ jobs:
 
     steps:
     - name: Install build dependencies
-      if: ${{ matrix.target.os != 'macos-26-intel' }}
+      if: ${{ matrix.os != 'macos-26-intel' }}
       run: brew install openssl@3 libunistring
 
     - name: Check out repository code
@@ -626,7 +638,7 @@ jobs:
       with:
         name: "${{env.FILE_NAME}}"
         path: "${{env.FILE_NAME}}"
-        retention-days: 1
+        retention-days: 3
         if-no-files-found: error
         compression-level: 0
 
@@ -635,7 +647,7 @@ jobs:
       with:
         name: "${{env.FILE_NAME_NO_SSL}}"
         path: "${{env.FILE_NAME_NO_SSL}}"
-        retention-days: 1
+        retention-days: 3
         if-no-files-found: error
         compression-level: 0
 
