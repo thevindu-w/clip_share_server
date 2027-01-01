@@ -1557,6 +1557,9 @@ int get_image(char **buf_ptr, uint32_t *len_ptr, int mode, uint16_t disp) {
 }
 
 char *get_copied_files_as_str(int *offset) {
+    if (get_copied_type() != COPIED_TYPE_FILE) {  // prevent returning files when a text of the same format is copied
+        return NULL;
+    }
     char *fnames;
     uint32_t fname_len;
     if (xclip_util(XCLIP_OUT, "x-special/gnome-copied-files", &fname_len, &fnames) ||
